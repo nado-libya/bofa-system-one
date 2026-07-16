@@ -60,11 +60,11 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- React & ReactDOM (Stable Libraries - Removed crossorigin to prevent strict MIME local protocol errors) -->
+    <!-- React & ReactDOM -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
     
-    <!-- Babel Standalone (Pinned to stable 7.21.0 to prevent dynamic import syntax errors on file:/// protocol) -->
+    <!-- Babel Standalone -->
     <script src="https://unpkg.com/@babel/standalone@7.21.0/babel.min.js"></script>
 
     <style>
@@ -129,7 +129,6 @@
 <body class="text-slate-800 pb-20 md:pb-0 selection:bg-primary selection:text-white">
     <div id="root"></div>
 
-    <!-- Added data-presets to guide babel directly -->
     <script type="text/babel" data-presets="react">
         const { useState, useEffect, useMemo, useRef } = React;
 
@@ -137,6 +136,10 @@
         const generateId = () => Math.random().toString(36).substr(2, 9);
         const formatDate = (dateString) => new Date(dateString).toLocaleDateString('ar-LY', { year: 'numeric', month: 'long', day: 'numeric' });
         const formatMoney = (amount) => Number(amount).toLocaleString('ar-LY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const getTransTypeName = (type) => {
+            const types = { 'advance': 'سلفة', 'deduction': 'خصم', 'bonus': 'إضافي/مكافأة', 'salary': 'راتب أساسي' };
+            return types[type] || type;
+        };
 
         // --- Custom Hook for LocalStorage ---
         function useLocalStorage(key, initialValue) {
@@ -217,7 +220,8 @@
             };
 
             const handleDeleteExpense = (id) => {
-                if(confirm('هل أنت متأكد من حذف هذا المصروف؟')) {
+                // Ensure confirm works properly in all envs, fallback if not
+                if(window.confirm('هل أنت متأكد من حذف هذا المصروف؟')) {
                     setExpenses(expenses.filter(e => e.id !== id));
                 }
             };
@@ -271,7 +275,7 @@
                                         <div className="text-[10px] text-emerald-400">متصل الآن</div>
                                     </div>
                                 </div>
-                                <button onClick={() => {setIsLogged(false); setLastActive(0);}} className="w-8 h-8 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition flex items-center justify-center">
+                                <button onClick={() => {if(window.confirm('تسجيل الخروج؟')){setIsLogged(false); setLastActive(0);}}} className="w-8 h-8 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition flex items-center justify-center">
                                     <i className="fas fa-power-off text-sm"></i>
                                 </button>
                             </div>
@@ -362,7 +366,7 @@
                                     employee={selectedEmployee} 
                                     updateEmployee={(updated) => { setEmployees(employees.map(e => e.id === updated.id ? updated : e)); setSelectedEmployee(updated); }} 
                                     deleteEmployee={(empId) => {
-                                        if(confirm('تحذير: سيتم حذف الموظف وكافة عملياته المالية نهائياً. هل أنت متأكد؟')) {
+                                        if(window.confirm('تحذير: سيتم حذف الموظف وكافة عملياته المالية نهائياً. هل أنت متأكد؟')) {
                                             setEmployees(employees.filter(e => e.id !== empId));
                                             setTransactions(transactions.filter(t => t.employeeId !== empId));
                                             setSelectedEmployee(null);
@@ -567,7 +571,7 @@
                                 <p className="text-sm text-slate-500 mb-6 leading-relaxed">قم بتصفير كافة حسابات الموظفين والمصروفات لبدء شهر جديد. سيتم حفظ نسخة كاملة في الأرشيف.</p>
                             </div>
                             <button onClick={() => {
-                                const name = prompt('أدخل اسماً لهذه الفترة لحفظها في الأرشيف (مثال: شهر أبريل 2026):', 'الفترة الحالية');
+                                const name = window.prompt('أدخل اسماً لهذه الفترة لحفظها في الأرشيف (مثال: شهر أبريل 2026):', 'الفترة الحالية');
                                 if(name) onResetPeriod({ name });
                             }} className="relative z-10 w-full py-3.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition flex items-center justify-center gap-2 shadow-lg hover:shadow-xl">
                                 <i className="fas fa-lock"></i> إغلاق وتصفير الفترة
@@ -605,7 +609,9 @@
                                     activeExp.map(e => (
                                     <div key={e.id} className="flex justify-between items-center p-3.5 bg-white border border-slate-100 rounded-2xl shadow-sm">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-rose-50 text-rose-500 rounded-xl flex items-center justify-center"><i className="fas fa-tag"></i></div>
+                                            <div className="w-10 h-10 bg-rose-50 text-rose-500 rounded-xl flex items-center justify-center">
+                                                <i className={`fas ${(e.paymentMethod || 'cash') === 'cash' ? 'fa-money-bill-wave' : 'fa-hand-holding-hand'}`}></i>
+                                            </div>
                                             <div>
                                                 <p className="font-bold text-slate-800 text-sm">{e.name}</p>
                                                 <p className="text-xs text-slate-500">{formatDate(e.date)}</p>
@@ -881,7 +887,7 @@
                                                                 <button onClick={() => {setEditTransItem(trans); setShowTransModal(true);}} className="w-8 h-8 rounded-lg bg-blue-50 text-blue-500 hover:bg-blue-500 hover:text-white transition-all flex items-center justify-center border border-blue-100">
                                                                     <i className="fas fa-pen text-xs"></i>
                                                                 </button>
-                                                                <button onClick={() => {if(confirm('حذف العملية؟')) setTransactions(transactions.filter(t=>t.id!==trans.id))}} className="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center border border-red-100">
+                                                                <button onClick={() => {if(window.confirm('حذف العملية؟')) setTransactions(transactions.filter(t=>t.id!==trans.id))}} className="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center border border-red-100">
                                                                     <i className="fas fa-trash text-xs"></i>
                                                                 </button>
                                                             </>
@@ -928,14 +934,23 @@
             );
         }
 
-        // --- View: Expenses List ---
+        // --- View: Expenses List (UPDATED WITH PAYMENT METHOD) ---
         function ExpensesView({ expenses, onDeleteExpense, onEditExpense, settings, archives }) {
             const [viewMode, setViewMode] = useState('active');
             const [filterCat, setFilterCat] = useState('الكل');
+            const [filterMethod, setFilterMethod] = useState('all'); // 'all', 'cash', 'service'
 
             let displayedExpenses = viewMode === 'active' ? expenses.filter(e => !e.archiveId) : expenses.filter(e => e.archiveId === viewMode);
             
             if (filterCat !== 'الكل') displayedExpenses = displayedExpenses.filter(e => e.category === filterCat);
+            
+            if (filterMethod !== 'all') {
+                // Ensure backward compatibility: old expenses without paymentMethod are treated as 'cash'
+                displayedExpenses = displayedExpenses.filter(e => {
+                    const method = e.paymentMethod || 'cash';
+                    return method === filterMethod;
+                });
+            }
             
             displayedExpenses.sort((a, b) => new Date(b.date) - new Date(a.date));
             const total = displayedExpenses.reduce((sum, e) => sum + Number(e.amount), 0);
@@ -960,52 +975,70 @@
                         </div>
                     </div>
 
-                    {/* Category Filter Pills */}
-                    <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-                        {categories.map(c => (
-                            <button key={c} onClick={() => setFilterCat(c)} className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-colors ${filterCat === c ? 'bg-dark text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
-                                {c}
-                            </button>
-                        ))}
+                    {/* Advanced Filters */}
+                    <div className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                        <div className="flex-1 overflow-hidden">
+                            <label className="text-xs font-bold text-slate-500 mb-2 block"><i className="fas fa-tags ml-1"></i> تصنيف المصروف:</label>
+                            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+                                {categories.map(c => (
+                                    <button key={c} onClick={() => setFilterCat(c)} className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-colors ${filterCat === c ? 'bg-dark text-white' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100'}`}>
+                                        {c}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        <div className="sm:w-72">
+                            <label className="text-xs font-bold text-slate-500 mb-2 block"><i className="fas fa-filter ml-1"></i> طريقة الدفع / نوع المصروف:</label>
+                            <div className="flex bg-slate-100 rounded-xl p-1 gap-1 w-full">
+                                <button onClick={() => setFilterMethod('all')} className={`flex-1 py-2 rounded-lg text-sm font-bold transition ${filterMethod === 'all' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500 hover:bg-white/50'}`}>الكل</button>
+                                <button onClick={() => setFilterMethod('cash')} className={`flex-1 py-2 rounded-lg text-sm font-bold transition flex justify-center items-center gap-1.5 ${filterMethod === 'cash' ? 'bg-white shadow-sm text-emerald-600' : 'text-slate-500 hover:bg-white/50'}`}><i className="fas fa-money-bill-wave"></i> كاش</button>
+                                <button onClick={() => setFilterMethod('service')} className={`flex-1 py-2 rounded-lg text-sm font-bold transition flex justify-center items-center gap-1.5 ${filterMethod === 'service' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:bg-white/50'}`}><i className="fas fa-hand-holding-hand"></i> خدمة</button>
+                            </div>
+                        </div>
                     </div>
 
                     {/* Expenses List */}
                     <div className="space-y-3">
-                        {displayedExpenses.length === 0 ? <div className="text-center py-16 text-slate-400 bg-white rounded-3xl border border-slate-100 font-medium">لا توجد مصروفات تطابق البحث.</div> : 
-                            displayedExpenses.map(exp => (
-                            <div key={exp.id} className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-rose-200 transition">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-500 border border-rose-100 shrink-0">
-                                        <i className="fas fa-file-invoice-dollar text-xl"></i>
+                        {displayedExpenses.length === 0 ? <div className="text-center py-16 text-slate-400 bg-white rounded-3xl border border-slate-100 font-medium"><i className="fas fa-box-open text-4xl mb-3 opacity-50 block"></i> لا توجد مصروفات تطابق البحث.</div> : 
+                            displayedExpenses.map(exp => {
+                                const isCash = (exp.paymentMethod || 'cash') === 'cash';
+                                return (
+                                <div key={exp.id} className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-slate-300 transition">
+                                    <div className="flex items-center gap-4">
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 border shadow-inner ${isCash ? 'bg-emerald-50 text-emerald-500 border-emerald-100' : 'bg-blue-50 text-blue-500 border-blue-100'}`}>
+                                            <i className={`fas ${isCash ? 'fa-money-bill-wave' : 'fa-hand-holding-hand'}`}></i>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <h4 className="font-bold text-slate-800 text-lg mb-0.5 truncate">{exp.name}</h4>
+                                            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+                                                <span className="bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">{exp.category}</span>
+                                                <span>•</span>
+                                                <span className={`${isCash ? 'text-emerald-600' : 'text-blue-600'} font-bold px-2 py-0.5 rounded-md ${isCash ? 'bg-emerald-50' : 'bg-blue-50'}`}>{isCash ? 'دفع كاش' : 'دفع خدمة'}</span>
+                                                <span>•</span>
+                                                <span>{formatDate(exp.date)}</span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="min-w-0">
-                                        <h4 className="font-bold text-slate-800 text-lg mb-0.5 truncate">{exp.name}</h4>
-                                        <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                                            <span className="bg-slate-100 px-2 py-0.5 rounded-md">{exp.category}</span>
-                                            <span>•</span>
-                                            <span>{formatDate(exp.date)}</span>
+                                    <div className="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-0 border-slate-100 pt-3 sm:pt-0 mt-1 sm:mt-0">
+                                        <span className="font-black text-xl text-slate-800">{formatMoney(exp.amount)} <span className="text-xs text-slate-400 font-normal">{settings.currency}</span></span>
+                                        <div className="flex gap-2">
+                                            <button onClick={() => onEditExpense(exp)} className="w-10 h-10 rounded-xl bg-slate-50 text-slate-500 hover:bg-primary hover:text-white transition flex items-center justify-center border border-slate-100">
+                                                <i className="fas fa-pen"></i>
+                                            </button>
+                                            <button onClick={() => onDeleteExpense(exp.id)} className="w-10 h-10 rounded-xl bg-slate-50 text-slate-500 hover:bg-rose-500 hover:text-white transition flex items-center justify-center border border-slate-100">
+                                                <i className="fas fa-trash"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-0 border-slate-100 pt-3 sm:pt-0 mt-1 sm:mt-0">
-                                    <span className="font-black text-xl text-slate-800">{formatMoney(exp.amount)} <span className="text-xs text-slate-400 font-normal">{settings.currency}</span></span>
-                                    <div className="flex gap-2">
-                                        <button onClick={() => onEditExpense(exp)} className="w-10 h-10 rounded-xl bg-slate-50 text-slate-500 hover:bg-primary hover:text-white transition flex items-center justify-center border border-slate-100">
-                                            <i className="fas fa-pen"></i>
-                                        </button>
-                                        <button onClick={() => onDeleteExpense(exp.id)} className="w-10 h-10 rounded-xl bg-slate-50 text-slate-500 hover:bg-rose-500 hover:text-white transition flex items-center justify-center border border-slate-100">
-                                            <i className="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
+                            )})}
                     </div>
                 </div>
             );
         }
 
-        // --- View: Reports Generator ---
+        // --- View: Reports Generator (UPDATED WITH PAYMENT METHOD) ---
         function ReportsView({ employees, transactions, expenses, settings, setReportHtml, archives }) {
             const [reportType, setReportType] = useState('all_employees');
             const [period, setPeriod] = useState('active');
@@ -1039,6 +1072,9 @@
                     .total-box.primary .t-label { color: #bfdbfe; }
                     .t-label { font-size: 13px; color: #64748b; margin-bottom: 8px; font-weight: bold;}
                     .t-val { font-size: 24px; font-weight: 900; }
+                    .badge { padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+                    .badge-cash { background-color: #d1fae5; color: #059669; border: 1px solid #a7f3d0; }
+                    .badge-service { background-color: #dbeafe; color: #2563eb; border: 1px solid #bfdbfe; }
                 `;
 
                 const cssCorporate = `
@@ -1055,6 +1091,7 @@
                     .total-box { padding: 10px 30px; text-align: left; }
                     .t-label { font-size: 14px; font-weight: bold; display: inline-block; width: 150px;}
                     .t-val { font-size: 18px; font-weight: bold; display: inline-block;}
+                    .badge-cash, .badge-service { font-weight: bold; }
                 `;
 
                 const cssClassic = `
@@ -1069,6 +1106,7 @@
                     th { border-top: 1px dashed #000; border-bottom: 1px dashed #000; font-weight: bold; }
                     .totals { width: 100%; border-top: 2px dashed #000; padding-top: 10px; margin-top: 20px;}
                     .total-box { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+                    .badge-cash, .badge-service { font-weight: bold; }
                 `;
 
                 let selectedCss = template === 'modern' ? cssModern : template === 'corporate' ? cssCorporate : cssClassic;
@@ -1125,22 +1163,24 @@
                     let totalExp = 0;
                     let rows = eData.map(e => {
                         totalExp += Number(e.amount);
-                        return `<tr><td>${formatDate(e.date)}</td><td><strong>${e.name}</strong></td><td>${e.category}</td><td><strong>${formatMoney(e.amount)}</strong></td></tr>`;
+                        const isCash = (e.paymentMethod || 'cash') === 'cash';
+                        const badgeHtml = `<span class="badge ${isCash ? 'badge-cash' : 'badge-service'}">${isCash ? 'كاش' : 'خدمة'}</span>`;
+                        return `<tr><td>${formatDate(e.date)}</td><td><strong>${e.name}</strong></td><td>${e.category}</td><td>${badgeHtml}</td><td><strong>${formatMoney(e.amount)}</strong></td></tr>`;
                     }).join('');
 
                     if(template === 'classic') {
                          contentHtml = `
                             <table>
-                                <thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>القيمة</th></tr></thead>
-                                <tbody>${rows || '<tr><td colspan="4" style="text-align:center">لا توجد بيانات</td></tr>'}</tbody>
+                                <thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>النوع</th><th>القيمة</th></tr></thead>
+                                <tbody>${rows || '<tr><td colspan="5" style="text-align:center">لا توجد بيانات</td></tr>'}</tbody>
                             </table>
                             <div class="totals"><div class="total-box"><span>إجمالي المصروفات:</span><span>${formatMoney(totalExp)} ${settings.currency}</span></div></div>
                         `;
                     } else {
                         contentHtml = `
                             <table>
-                                <thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>القيمة</th></tr></thead>
-                                <tbody>${rows || '<tr><td colspan="4" style="text-align:center">لا توجد بيانات</td></tr>'}</tbody>
+                                <thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>النوع</th><th>القيمة</th></tr></thead>
+                                <tbody>${rows || '<tr><td colspan="5" style="text-align:center">لا توجد بيانات</td></tr>'}</tbody>
                             </table>
                             <div class="totals">
                                 <div class="total-box ${template==='modern'?'primary':''}"><div class="t-label">إجمالي المصروفات</div><div class="t-val">${formatMoney(totalExp)} <span style="font-size:14px; font-weight:normal">${settings.currency}</span></div></div>
@@ -1178,10 +1218,10 @@
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                             <div>
-                                <label className="block text-sm font-bold text-slate-700 mb-2">نوع التقرير البيانات</label>
+                                <label className="block text-sm font-bold text-slate-700 mb-2">نوع بيانات التقرير</label>
                                 <select className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-primary/20 outline-none font-bold" value={reportType} onChange={e => setReportType(e.target.value)}>
                                     <option value="all_employees">تقرير رواتب الموظفين الشامل</option>
-                                    <option value="expenses">تقرير المصروفات والتشغيل</option>
+                                    <option value="expenses">تقرير المصروفات والتشغيل (مفصل)</option>
                                 </select>
                             </div>
                             <div>
@@ -1451,18 +1491,11 @@
                             <input type="text" placeholder="مثال: تأخير، مكافأة أداء..." className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-primary outline-none font-bold" value={reason} onChange={e=>setReason(e.target.value)} />
                         </div>
                         <button onClick={() => {
-                            if(!inputValue || !reason) { alert('الرجاء إدخال القيمة والبيان'); return; }
-                            let amt = calcMode === 'hours' ? (Number(inputValue)*Number(hourlyRate)).toFixed(2) : inputValue;
-                            let rsn = calcMode === 'hours' ? `${reason} (${inputValue} ساعة)` : reason;
-                            
-                            onSave({ 
-                                type, 
-                                amount: amt, 
-                                reason: rsn, 
-                                date: editItem ? editItem.date : new Date().toISOString() 
-                            });
-                        }} className="w-full bg-dark text-white font-bold py-4 rounded-xl shadow-lg hover:bg-slate-800 transition text-lg">
-                            {editItem ? 'حفظ التعديلات' : 'تأكيد وتنفيذ العملية'}
+                            const finalAmount = calcMode === 'hours' ? (Number(inputValue) * Number(hourlyRate)).toFixed(2) : inputValue;
+                            if(finalAmount && finalAmount > 0 && reason) onSave({ type, amount: finalAmount, reason, date: editItem ? editItem.date : new Date().toISOString() });
+                            else alert('الرجاء إدخال القيمة والسبب.');
+                        }} className={`w-full text-white font-bold py-4 rounded-xl shadow-lg transition mt-2 text-lg ${type === 'bonus' ? 'bg-primary hover:bg-blue-600 shadow-blue-500/30' : 'bg-rose-500 hover:bg-rose-600 shadow-rose-500/30'}`}>
+                            {editItem ? 'حفظ التعديلات' : 'تنفيذ العملية'}
                         </button>
                     </div>
                 </BottomSheet>
@@ -1470,36 +1503,55 @@
         }
 
         function ExpenseModal({ editItem, onClose, onSave }) {
-            const [formData, setFormData] = useState(editItem || { name: '', amount: '', category: 'عام', date: new Date().toISOString().slice(0, 10) });
+            const [formData, setFormData] = useState(editItem || { name: '', amount: '', category: 'عام', paymentMethod: 'cash', date: new Date().toISOString().slice(0, 10) });
+            
+            const categories = ['عام', 'تشغيل', 'مشتريات', 'صيانة', 'فواتير', 'أخرى'];
+
             return (
-                <BottomSheet title={editItem ? "تعديل المصروف" : "تسجيل مصروف جديد"} onClose={onClose}>
-                    <div className="space-y-5">
-                        <div className="relative bg-rose-50 rounded-2xl p-6 border border-rose-100 focus-within:border-rose-300 focus-within:ring-4 ring-rose-500/10 transition">
-                            <input type="number" placeholder="0" className="w-full bg-transparent text-center text-5xl font-black text-rose-600 focus:outline-none" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} dir="ltr" autoFocus />
-                            <div className="text-center text-sm text-rose-400 font-bold mt-2">القيمة الإجمالية</div>
-                        </div>
+                <BottomSheet title={editItem ? "تعديل المصروف" : "إضافة مصروف جديد"} onClose={onClose}>
+                    <div className="space-y-4">
                         <div>
-                            <label className="block text-xs font-bold text-slate-500 mb-1">بيان المصروف</label>
-                            <input type="text" placeholder="مثال: فاتورة كهرباء، صيانة أجهزة..." className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-rose-400 outline-none font-bold" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+                            <label className="block text-xs font-bold text-slate-500 mb-1">البيان / اسم المصروف</label>
+                            <input type="text" className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-primary outline-none font-bold text-slate-800" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="مثال: شراء قرطاسية" />
                         </div>
+                        
                         <div>
-                            <label className="block text-xs font-bold text-slate-500 mb-1">تصنيف المصروف</label>
-                            <select className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-rose-400 outline-none font-bold text-slate-700" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}>
-                                <option value="عام">مصروفات عامة</option>
-                                <option value="تشغيل">مصروفات تشغيلية</option>
-                                <option value="مشتريات">مشتريات</option>
-                                <option value="صيانة">صيانة</option>
-                            </select>
+                            <label className="block text-xs font-bold text-slate-500 mb-1">القيمة</label>
+                            <input type="number" className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-primary outline-none font-black text-rose-500 text-left" dir="ltr" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} placeholder="0.00" />
                         </div>
-                        <button onClick={() => { if(formData.name && formData.amount) onSave(formData); else alert('الرجاء تعبئة القيمة والبيان'); }} className="w-full bg-rose-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-rose-500/30 hover:bg-rose-600 transition mt-2 text-lg">
-                            {editItem ? 'حفظ التعديلات' : 'اعتماد المصروف'}
+                        
+                        {/* New Feature: Payment Method Toggle */}
+                        <div>
+                            <label className="block text-xs font-bold text-slate-500 mb-1">طريقة الدفع / نوع المصروف</label>
+                            <div className="flex bg-slate-100 rounded-xl p-1 gap-1">
+                                <button onClick={() => setFormData({...formData, paymentMethod: 'cash'})} className={`flex-1 py-3 rounded-lg text-sm font-bold transition flex justify-center items-center gap-2 ${formData.paymentMethod === 'cash' ? 'bg-white shadow-sm text-emerald-600' : 'text-slate-500 hover:bg-slate-200'}`}>
+                                    <i className="fas fa-money-bill-wave"></i> دفع كاش
+                                </button>
+                                <button onClick={() => setFormData({...formData, paymentMethod: 'service'})} className={`flex-1 py-3 rounded-lg text-sm font-bold transition flex justify-center items-center gap-2 ${formData.paymentMethod === 'service' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:bg-slate-200'}`}>
+                                    <i className="fas fa-hand-holding-hand"></i> دفع خدمة
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="flex gap-4">
+                            <div className="flex-1">
+                                <label className="block text-xs font-bold text-slate-500 mb-1">التصنيف</label>
+                                <select className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-primary outline-none font-bold text-slate-700" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}>
+                                    {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                                </select>
+                            </div>
+                            <div className="flex-1">
+                                <label className="block text-xs font-bold text-slate-500 mb-1">التاريخ</label>
+                                <input type="date" className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-primary outline-none font-bold text-slate-700" value={formData.date.slice(0, 10)} onChange={e => setFormData({...formData, date: new Date(e.target.value).toISOString()})} />
+                            </div>
+                        </div>
+                        <button onClick={() => { if(formData.name && formData.amount > 0) onSave(formData); else alert('يرجى تعبئة البيان والقيمة بشكل صحيح.'); }} className="w-full bg-rose-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-rose-500/30 hover:bg-rose-600 transition mt-6 text-lg flex items-center justify-center gap-2">
+                            <i className="fas fa-check-circle"></i> {editItem ? 'حفظ التعديلات' : 'إضافة المصروف'}
                         </button>
                     </div>
                 </BottomSheet>
             );
         }
-
-        const getTransTypeName = (t) => t==='advance'?'سلفة مالية':t==='deduction'?'خصم':t==='bonus'?'مكافأة/إضافي':'راتب';
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
