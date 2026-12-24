@@ -2,7 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>BØFA Manager Pro - Premium</title>
     
     <!-- Tailwind CSS -->
@@ -12,8 +15,8 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#3b82f6', // Bright Blue
-                        secondary: '#1e3a8a', // Deep Blue
+                        primary: 'var(--bofa-primary, #3b82f6)',
+                        secondary: 'var(--bofa-secondary, #1e3a8a)',
                         accent: '#f59e0b', // Amber
                         dark: '#0f172a', // Slate 900
                         light: '#f8fafc', // Slate 50
@@ -68,6 +71,7 @@
     <script src="https://unpkg.com/@babel/standalone@7.21.0/babel.min.js"></script>
 
     <style>
+        :root { --bofa-primary: #3b82f6; --bofa-secondary: #1e3a8a; }
         body { 
             font-family: 'Tajawal', sans-serif; 
             background-color: #f1f5f9; 
@@ -94,6 +98,7 @@
         }
         
         /* UI Elements */
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
         .glass-nav { 
             background: rgba(255, 255, 255, 0.85); 
             backdrop-filter: blur(16px); 
@@ -107,11 +112,47 @@
         }
         .fab { box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5); }
         
-        /* Bottom Sheet Animation */
-        .bottom-sheet-enter { transform: translateY(100%); }
-        .bottom-sheet-enter-active { transform: translateY(0); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-        .bottom-sheet-exit { transform: translateY(0); }
-        .bottom-sheet-exit-active { transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1); }
+        /* Bottom sheets and dialogs */
+        @keyframes bofaSheetIn { from { opacity: .65; transform: translate3d(0, 28px, 0) scale(.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+        @keyframes bofaDialogIn { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.97); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+        .bottom-sheet-enter-active { animation: bofaSheetIn .28s cubic-bezier(.2,.8,.2,1) both; }
+        .bofa-dialog-card { animation: bofaDialogIn .2s ease-out both; }
+        .bofa-dialog-backdrop { animation: fadeIn .16s ease-out both; }
+        .bofa-reduced-motion *, .bofa-reduced-motion *::before, .bofa-reduced-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+        /* Persistent dark theme: only affects the application shell, never exported reports. */
+        .bofa-dark { background: #0b1220 !important; color: #e5e7eb !important; }
+        .bofa-dark .bg-white { background-color: #111c2e !important; }
+        .bofa-dark .bg-slate-50 { background-color: #0f192a !important; }
+        .bofa-dark .bg-slate-100 { background-color: #1e293b !important; }
+        .bofa-dark .bg-slate-200 { background-color: #253247 !important; }
+        .bofa-dark .bg-blue-50, .bofa-dark .bg-indigo-50 { background-color: #172b45 !important; }
+        .bofa-dark .bg-emerald-50 { background-color: #12362f !important; }
+        .bofa-dark .bg-rose-50 { background-color: #3b1d2b !important; }
+        .bofa-dark .bg-amber-50 { background-color: #3a2b16 !important; }
+        .bofa-dark .text-slate-800, .bofa-dark .text-slate-700 { color: #e5e7eb !important; }
+        .bofa-dark .text-slate-600 { color: #cbd5e1 !important; }
+        .bofa-dark .text-slate-500, .bofa-dark .text-slate-400 { color: #94a3b8 !important; }
+        .bofa-dark .border-slate-100, .bofa-dark .border-slate-200 { border-color: #29384e !important; }
+        .bofa-dark input:not([type="checkbox"]):not([type="radio"]), .bofa-dark select, .bofa-dark textarea { background-color: #0b1627 !important; color: #e5e7eb !important; border-color: #334155 !important; }
+        .bofa-dark input::placeholder, .bofa-dark textarea::placeholder { color: #64748b !important; }
+        .bofa-dark .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        .bofa-dark .glass-nav { background: rgba(15, 25, 42, .92); border-color: rgba(51,65,85,.7); }
+        .bofa-dark .glass-panel { background: rgba(17, 28, 46, .96); border-color: rgba(51,65,85,.7); }
+        .bofa-dark .bg-slate-900 { background-color: #060c16 !important; }
+        .bofa-dark #printable-report { background-color: #ffffff !important; color: #0f172a !important; }
+        .bofa-dark .shadow-sm, .bofa-dark .shadow-md { --tw-shadow-color: rgba(0,0,0,.25); }
+        .bofa-dark .hover\:bg-slate-50:hover { background-color: #1e293b !important; }
+        .bofa-dark .hover\:bg-slate-100:hover { background-color: #253247 !important; }
+        .bofa-dark .bofa-dialog-card { background: #111c2e !important; color: #e5e7eb !important; }
+        .bofa-dark .bofa-dialog-card .text-slate-800, .bofa-dark .bofa-dialog-card .text-slate-700 { color: #e5e7eb !important; }
+        .bofa-large-text { font-size: 17px; }
+        .bofa-small-text { font-size: 14px; }
+        .bofa-large-text input, .bofa-large-text select, .bofa-large-text button { font-size: 1em; }
+        @media (max-width: 640px) { .bottom-sheet-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+        button { touch-action: manipulation; }
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--bofa-primary) 32%, transparent); outline-offset: 2px; }
 
         /* Animated Login Background */
         .login-bg {
@@ -152,9 +193,13 @@
             const setValue = (value) => {
                 try {
                     const valueToStore = value instanceof Function ? value(storedValue) : value;
+                    // Keep the interface responsive but report storage failures visibly.
                     setStoredValue(valueToStore);
                     window.localStorage.setItem(key, JSON.stringify(valueToStore));
-                } catch (error) { console.log(error); }
+                } catch (error) {
+                    console.error('BØFA local storage write failed:', error);
+                    try { window.dispatchEvent(new CustomEvent('bofa-storage-error')); } catch (eventError) {}
+                }
             };
             return [storedValue, setValue];
         }
@@ -180,24 +225,18 @@
 
         const ensureHtml2Canvas = () => loadExternalScript([
             'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-            'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+            'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+            'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'
         ], () => typeof window.html2canvas === 'function');
 
         const ensureJsPdf = () => loadExternalScript([
             'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-            'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+            'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+            'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
         ], () => !!(window.jspdf && window.jspdf.jsPDF) || typeof window.jsPDF === 'function');
 
         const isAppleMobileDevice = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-        const openExportFallbackWindow = () => {
-            // Pre-open on iOS during the click gesture: after rendering, Safari may block a new tab/download.
-            if (isAppleMobileDevice()) {
-                try { return window.open('about:blank', '_blank'); } catch (error) { return null; }
-            }
-            return null;
-        };
 
         const captureReportCanvas = async () => {
             const element = document.getElementById('printable-report');
@@ -222,6 +261,7 @@
                 // A fixed A4-like capture width keeps exports consistent on phones and desktops.
                 element.style.width = '794px';
                 element.style.maxWidth = 'none';
+                element.style.boxSizing = 'border-box';
                 element.style.minHeight = '0';
                 element.style.height = 'auto';
                 element.style.margin = '0';
@@ -233,8 +273,9 @@
 
                 const captureWidth = Math.max(element.scrollWidth, 794);
                 const captureHeight = Math.max(element.scrollHeight, 1);
-                const maxPixels = 18000000;
-                const scale = Math.max(0.75, Math.min(2, Math.sqrt(maxPixels / (captureWidth * captureHeight))));
+                const maxPixels = isAppleMobileDevice() ? 8500000 : 16000000;
+                const maxScale = isAppleMobileDevice() ? 1.45 : 2;
+                const scale = Math.max(0.65, Math.min(maxScale, Math.sqrt(maxPixels / (captureWidth * captureHeight))));
                 return await window.html2canvas(element, {
                     scale,
                     useCORS: true,
@@ -269,53 +310,62 @@
             } catch (error) { reject(error); }
         });
 
-        const deliverExportFile = async (blob, fileName, fallbackWindow) => {
-            const objectUrl = URL.createObjectURL(blob);
-            let shared = false;
-            try {
-                // On iOS, opening the generated file in its viewer is more reliable than an async share/download.
-                if (fallbackWindow && !fallbackWindow.closed) {
-                    fallbackWindow.location.href = objectUrl;
-                    setTimeout(() => URL.revokeObjectURL(objectUrl), 10 * 60 * 1000);
-                    return 'opened';
-                }
+        // Share files through the operating system's native sheet first.
+        // On iPhone the user chooses "Save to Files" for PDFs or "Save Image" for PNGs.
+        // No popup/new tab is created; browsers without file sharing use a normal download.
+        const deliverExportFile = async (blob, fileName, format = 'file') => {
+            if (!(blob instanceof Blob) || blob.size === 0) throw new Error('الملف الناتج فارغ. أعد إنشاء التقرير.');
 
-                if (typeof File !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
-                    const file = new File([blob], fileName, { type: blob.type, lastModified: Date.now() });
-                    if (navigator.canShare({ files: [file] })) {
-                        try {
-                            await navigator.share({ files: [file], title: fileName });
-                            shared = true;
-                        } catch (error) {
-                            if (error && error.name === 'AbortError') {
-                                if (fallbackWindow && !fallbackWindow.closed) fallbackWindow.close();
-                                URL.revokeObjectURL(objectUrl);
-                                return 'cancelled';
-                            }
-                        }
-                    }
+            // Browsers with the File System Access API can save straight to a chosen folder.
+            if (window.isSecureContext && typeof window.showSaveFilePicker === 'function') {
+                const extension = fileName.slice(fileName.lastIndexOf('.')).toLowerCase();
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: fileName,
+                        types: [{ description: extension === '.pdf' ? 'PDF' : extension === '.png' ? 'PNG Image' : 'JSON Backup', accept: { [blob.type.split(';')[0]]: [extension] } }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(blob);
+                    await writable.close();
+                    return 'saved';
+                } catch (pickerError) {
+                    if (pickerError && pickerError.name === 'AbortError') return 'cancelled';
+                    console.warn('Save picker unavailable; trying native share.', pickerError);
                 }
-
-                if (shared) {
-                    if (fallbackWindow && !fallbackWindow.closed) fallbackWindow.close();
-                    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
-                    return 'shared';
-                }
-
-                const link = document.createElement('a');
-                link.href = objectUrl;
-                link.download = fileName;
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(objectUrl), 10 * 60 * 1000);
-                return 'downloaded';
-            } catch (error) {
-                if (fallbackWindow && !fallbackWindow.closed) fallbackWindow.close();
-                URL.revokeObjectURL(objectUrl);
-                throw error;
             }
+
+            const file = (typeof File !== 'undefined') ? new File([blob], fileName, { type: blob.type, lastModified: Date.now() }) : null;
+            let canShareFiles = false;
+            try { canShareFiles = !!(file && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })); }
+            catch (shareCheckError) { console.warn('File sharing check failed:', shareCheckError); }
+
+            if (canShareFiles) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: fileName,
+                        text: format === 'image' ? 'صورة تقرير BØFA Manager Pro' : format === 'pdf' ? 'تقرير BØFA Manager Pro بصيغة PDF' : 'نسخة احتياطية من BØFA Manager Pro'
+                    });
+                    return 'shared';
+                } catch (error) {
+                    if (error && error.name === 'AbortError') return 'cancelled';
+                    // A browser may advertise file sharing but reject a specific MIME type.
+                    console.warn('Native file share unavailable; falling back to download.', error);
+                }
+            }
+
+            const objectUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = objectUrl;
+            link.download = fileName;
+            link.rel = 'noopener';
+            link.style.position = 'fixed';
+            link.style.left = '-9999px';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(objectUrl), 120000);
+            return 'downloaded';
         };
 
         const buildPdfBlob = (canvas) => {
@@ -352,6 +402,15 @@
             return pdf.output('blob');
         };
 
+        const BOFA_PALETTES = {
+            blue:    { name: 'أزرق احترافي', primary: '#3b82f6', secondary: '#1e3a8a' },
+            emerald: { name: 'أخضر زمردي', primary: '#059669', secondary: '#064e3b' },
+            violet:  { name: 'بنفسجي', primary: '#7c3aed', secondary: '#4c1d95' },
+            amber:   { name: 'ذهبي', primary: '#d97706', secondary: '#78350f' },
+            rose:    { name: 'وردي', primary: '#e11d48', secondary: '#881337' },
+            teal:    { name: 'تركوازي', primary: '#0d9488', secondary: '#134e4a' }
+        };
+
         // --- Main App Component ---
         function App() {
             // Data States (Using existing keys to prevent data loss)
@@ -362,7 +421,7 @@
             const [expenses, setExpenses] = useLocalStorage('bofa_expenses_v2', []);
             const [archives, setArchives] = useLocalStorage('bofa_archives_v2', []);
             const [settings, setSettings] = useLocalStorage('bofa_settings_v2', {
-                companyName: 'شركتي', currency: 'د.ل'
+                companyName: 'شركتي', currency: 'د.ل', accentColor: 'blue', appearance: 'light', motion: 'full', fontSize: 'normal', autoLockMinutes: 60
             });
             const [lastActive, setLastActive] = useLocalStorage('bofa_last_active_v2', Date.now());
 
@@ -372,38 +431,92 @@
             const [reportHtml, setReportHtml] = useState(null);
             const [isExporting, setIsExporting] = useState(false);
             const [exportStatus, setExportStatus] = useState('');
+            const [dialog, setDialog] = useState(null);
+            const [toast, setToast] = useState(null);
+            const toastTimerRef = useRef(null);
+            const reportFilesRef = useRef(null);
+
+            const notify = (message, tone = 'success') => {
+                setToast({ message, tone });
+                if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+                toastTimerRef.current = window.setTimeout(() => setToast(null), 3600);
+            };
+            const askConfirm = (message, confirmLabel = 'تأكيد') => new Promise(resolve => setDialog({ type: 'confirm', message, confirmLabel, resolve }));
+            const askPrompt = (message, defaultValue = '') => new Promise(resolve => setDialog({ type: 'prompt', message, value: defaultValue, resolve }));
+            const resolveDialog = (value) => {
+                const activeDialog = dialog;
+                setDialog(null);
+                if (activeDialog && typeof activeDialog.resolve === 'function') activeDialog.resolve(value);
+            };
+            const selectedPalette = BOFA_PALETTES[settings.accentColor] || BOFA_PALETTES.blue;
+            const appThemeClass = [
+                settings.appearance === 'dark' ? 'bofa-dark' : '',
+                settings.motion === 'reduced' ? 'bofa-reduced-motion' : '',
+                settings.fontSize === 'large' ? 'bofa-large-text' : settings.fontSize === 'small' ? 'bofa-small-text' : ''
+            ].filter(Boolean).join(' ');
+            const appThemeStyle = { '--bofa-primary': selectedPalette.primary, '--bofa-secondary': selectedPalette.secondary };
+
+            useEffect(() => () => { if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current); }, []);
+            useEffect(() => {
+                const handleStorageError = () => notify('تعذر حفظ التغيير في ذاكرة المتصفح. قد تكون المساحة ممتلئة؛ احفظ نسخة احتياطية قبل المتابعة.', 'error');
+                window.addEventListener('bofa-storage-error', handleStorageError);
+                return () => window.removeEventListener('bofa-storage-error', handleStorageError);
+            }, []);
+
+            // Build both deliverable files before the user taps Save. This keeps the
+            // native iOS share sheet call inside the tap gesture (no popup workaround).
+            useEffect(() => {
+                if (!reportHtml) { reportFilesRef.current = null; setIsExporting(false); return; }
+                let cancelled = false;
+                let canvas = null;
+                reportFilesRef.current = null;
+                setIsExporting(true);
+                setExportStatus('يتم تجهيز ملفات التقرير للاستخدام والحفظ...');
+                (async () => {
+                    try {
+                        await Promise.all([ensureHtml2Canvas(), ensureJsPdf()]);
+                        if (cancelled) return;
+                        canvas = await captureReportCanvas();
+                        const pdfBlob = buildPdfBlob(canvas);
+                        let pngBlob = null;
+                        try { pngBlob = await canvasToBlob(canvas, 'image/png'); }
+                        catch (imageError) { console.warn('PNG generation failed:', imageError); }
+                        if (cancelled) return;
+                        reportFilesRef.current = { pdfBlob, pngBlob, createdAt: Date.now() };
+                        setExportStatus(pngBlob ? 'التقرير جاهز. اختر PDF أو صورة للحفظ.' : 'ملف PDF جاهز. تعذر تجهيز الصورة؛ جرّب تقريراً أقصر.');
+                    } catch (error) {
+                        console.error('Report preparation failed:', error);
+                        if (!cancelled) setExportStatus(error && error.message ? error.message : 'تعذر تجهيز التقرير. تحقق من اتصال الإنترنت ثم أعد إنشاء التقرير.');
+                    } finally {
+                        if (canvas) { canvas.width = 1; canvas.height = 1; }
+                        if (!cancelled) setIsExporting(false);
+                    }
+                })();
+                return () => { cancelled = true; reportFilesRef.current = null; };
+            }, [reportHtml]);
 
             const handleReportExport = async (format) => {
-                // Open a fallback tab synchronously on iOS before any asynchronous work (popup blockers).
-                const fallbackWindow = openExportFallbackWindow();
+                const cachedFiles = reportFilesRef.current;
+                const blob = cachedFiles && (format === 'pdf' ? cachedFiles.pdfBlob : cachedFiles.pngBlob);
+                if (!blob) {
+                    setExportStatus(format === 'image' ? 'الصورة غير جاهزة. أعد إنشاء التقرير أو قلّل عدد السجلات.' : 'ملف PDF غير جاهز. أعد إنشاء التقرير.');
+                    return;
+                }
                 setIsExporting(true);
-                setExportStatus(format === 'pdf' ? 'جاري تجهيز ملف PDF...' : 'جاري تجهيز الصورة...');
                 try {
-                    if (format === 'pdf') await Promise.all([ensureHtml2Canvas(), ensureJsPdf()]);
-                    else await ensureHtml2Canvas();
-
-                    const canvas = await captureReportCanvas();
-                    let blob;
-                    let fileName;
-                    if (format === 'pdf') {
-                        blob = buildPdfBlob(canvas);
-                        fileName = `BOFA_Report_${new Date().toISOString().slice(0, 10)}.pdf`;
-                    } else {
-                        blob = await canvasToBlob(canvas, 'image/png');
-                        fileName = `BOFA_Report_${new Date().toISOString().slice(0, 10)}.png`;
-                    }
-
-                    const result = await deliverExportFile(blob, fileName, fallbackWindow);
-                    if (result === 'cancelled') setExportStatus('تم إلغاء مشاركة الملف. يمكنك المحاولة مرة أخرى.');
-                    else if (result === 'shared') setExportStatus('تم تجهيز الملف وفتح خيارات المشاركة والحفظ.');
-                    else if (result === 'opened') setExportStatus('تم فتح الملف؛ استخدم مشاركة المتصفح أو خيار الحفظ على الجهاز.');
-                    else setExportStatus('تم تجهيز الملف وبدء تنزيله.');
-                    canvas.width = 1;
-                    canvas.height = 1;
+                    const isPdf = format === 'pdf';
+                    const fileName = `BOFA_Report_${new Date().toISOString().slice(0, 10)}.${isPdf ? 'pdf' : 'png'}`;
+                    // deliverExportFile calls navigator.share before its first await.
+                    const delivery = deliverExportFile(blob, fileName, format);
+                    const result = await delivery;
+                    if (result === 'cancelled') setExportStatus('أُغلقت قائمة المشاركة دون حفظ. اضغط الزر مرة أخرى لإعادة المحاولة.');
+                    else if (result === 'shared') setExportStatus('أُغلقت قائمة المشاركة. تحقّق من «الملفات» أو «الصور» بحسب الخيار الذي اخترته.');
+                    else if (result === 'saved') setExportStatus('تم حفظ الملف في المجلد الذي اخترته.');
+                    else if (isAppleMobileDevice()) setExportStatus('المتصفح لم يفتح قائمة مشاركة الملفات. تم بدء التنزيل؛ افتح المنظومة من رابط HTTPS في Safari ثم أعد المحاولة لاختيار «حفظ في الملفات» أو «حفظ الصورة».');
+                    else setExportStatus('تم إنشاء الملف وبدء التنزيل. راجع مجلد التنزيلات في المتصفح.');
                 } catch (error) {
-                    if (fallbackWindow && !fallbackWindow.closed) fallbackWindow.close();
                     console.error('Report export failed:', error);
-                    setExportStatus(error && error.message ? error.message : 'حدث خطأ أثناء حفظ التقرير. أعد المحاولة أو استخدم الطباعة.');
+                    setExportStatus(error && error.message ? error.message : 'تعذر حفظ التقرير. أعد المحاولة.');
                 } finally {
                     setIsExporting(false);
                 }
@@ -414,25 +527,48 @@
             const [showGlobalExpModal, setShowGlobalExpModal] = useState(false);
             const [editExpenseData, setEditExpenseData] = useState(null);
 
-            // Session Timeout Logic (1 Hour = 3600000 ms)
+            // Real inactivity lock: check on a timer and when the user returns to the tab.
             useEffect(() => {
-                if (isLogged) {
-                    const timeDiff = Date.now() - lastActive;
-                    if (timeDiff > 3600000) {
+                if (!isLogged) return;
+                const timeoutMinutes = Math.max(5, Math.min(240, Number(settings.autoLockMinutes || 60)));
+                const timeoutMs = timeoutMinutes * 60000;
+                const readLastActivity = () => {
+                    try {
+                        const stored = window.localStorage.getItem('bofa_last_active_v2');
+                        return stored ? Number(JSON.parse(stored)) : Number(lastActive || 0);
+                    } catch (error) { return Number(lastActive || 0); }
+                };
+                const lockIfIdle = () => {
+                    const last = readLastActivity();
+                    if (last > 0 && Date.now() - last >= timeoutMs) {
                         setIsLogged(false);
+                        setLastActive(0);
+                        return true;
                     }
-                }
+                    return false;
+                };
+                const updateActivity = () => {
+                    if (lockIfIdle()) return;
+                    setLastActive(Date.now());
+                };
+                const handleVisibility = () => { if (!document.hidden) lockIfIdle(); };
 
-                // Update activity on click or touch
-                const updateActivity = () => setLastActive(Date.now());
-                window.addEventListener('click', updateActivity);
-                window.addEventListener('touchstart', updateActivity);
-
+                if (lockIfIdle()) return;
+                window.addEventListener('click', updateActivity, { passive: true });
+                window.addEventListener('touchstart', updateActivity, { passive: true });
+                window.addEventListener('keydown', updateActivity, { passive: true });
+                window.addEventListener('input', updateActivity, { passive: true, capture: true });
+                document.addEventListener('visibilitychange', handleVisibility);
+                const monitor = window.setInterval(lockIfIdle, 15000);
                 return () => {
                     window.removeEventListener('click', updateActivity);
                     window.removeEventListener('touchstart', updateActivity);
+                    window.removeEventListener('keydown', updateActivity);
+                    window.removeEventListener('input', updateActivity, true);
+                    document.removeEventListener('visibilitychange', handleVisibility);
+                    window.clearInterval(monitor);
                 };
-            }, [isLogged, lastActive]);
+            }, [isLogged, settings.autoLockMinutes]);
 
             // Expense Handlers
             const handleSaveExpense = (expData) => {
@@ -450,10 +586,10 @@
                 setShowGlobalExpModal(true);
             };
 
-            const handleDeleteExpense = (id) => {
-                // Ensure confirm works properly in all envs, fallback if not
-                if(window.confirm('هل أنت متأكد من حذف هذا المصروف؟')) {
+            const handleDeleteExpense = async (id) => {
+                if (await askConfirm('هل أنت متأكد من حذف هذا المصروف؟', 'حذف المصروف')) {
                     setExpenses(expenses.filter(e => e.id !== id));
+                    notify('تم حذف المصروف.');
                 }
             };
 
@@ -463,23 +599,25 @@
             // PDF Print View
             if (reportHtml) {
                 return (
-                    <div className="bg-slate-200 min-h-screen p-2 md:p-8 font-sans">
+                    <div className={`bg-slate-200 min-h-screen p-2 md:p-8 font-sans ${appThemeClass}`} style={appThemeStyle}>
                         <div className="max-w-5xl mx-auto mb-3 no-print glass-panel p-3 md:p-4 rounded-2xl shadow-sm sticky top-2 z-50">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <button onClick={() => { setReportHtml(null); setExportStatus(''); }} className="px-4 py-2.5 bg-white text-slate-700 rounded-xl font-bold hover:bg-slate-50 transition border border-slate-200 shadow-sm"><i className="fas fa-arrow-right ml-2"></i> رجوع</button>
                                 <div className="flex flex-wrap gap-2">
-                                    <button onClick={() => handleReportExport('pdf')} disabled={isExporting} className="px-4 py-2.5 bg-primary text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-600 transition flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait">
-                                        <i className={`fas ${isExporting ? 'fa-spinner fa-spin' : 'fa-file-pdf'}`}></i> حفظ PDF
+                                    <button onClick={() => handleReportExport('pdf')} disabled={isExporting || !(reportFilesRef.current && reportFilesRef.current.pdfBlob)} className="px-4 py-2.5 bg-primary text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-600 transition flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait">
+                                        <i className={`fas ${isExporting ? 'fa-spinner fa-spin' : 'fa-file-pdf'}`}></i> {isExporting ? 'جارٍ التجهيز...' : 'حفظ PDF'}
                                     </button>
-                                    <button onClick={() => handleReportExport('image')} disabled={isExporting} className="px-4 py-2.5 bg-emerald-600 text-white rounded-xl font-bold shadow-lg shadow-emerald-500/20 hover:bg-emerald-700 transition flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait">
-                                        <i className="fas fa-image"></i> حفظ كصورة
+                                    <button onClick={() => handleReportExport('image')} disabled={isExporting || !(reportFilesRef.current && reportFilesRef.current.pngBlob)} className="px-4 py-2.5 bg-emerald-600 text-white rounded-xl font-bold shadow-lg shadow-emerald-500/20 hover:bg-emerald-700 transition flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait">
+                                        <i className={`fas ${isExporting ? 'fa-spinner fa-spin' : 'fa-image'}`}></i> حفظ كصورة
                                     </button>
+                                    {!isExporting && !(reportFilesRef.current && reportFilesRef.current.pdfBlob) && <button onClick={() => { const previousReport = reportHtml; setReportHtml(null); window.setTimeout(() => setReportHtml(previousReport), 60); }} className="px-4 py-2.5 bg-amber-500 text-white rounded-xl font-bold hover:bg-amber-600 transition flex items-center gap-2"><i className="fas fa-rotate"></i> إعادة تجهيز</button>}
                                     <button onClick={() => window.print()} disabled={isExporting} className="px-4 py-2.5 bg-slate-700 text-white rounded-xl font-bold hover:bg-slate-800 transition flex items-center gap-2 disabled:opacity-60">
                                         <i className="fas fa-print"></i> طباعة
                                     </button>
                                 </div>
                             </div>
                             {exportStatus && <p role="status" aria-live="polite" className="mt-3 text-sm font-bold text-slate-600">{exportStatus}</p>}
+                            <p className="mt-2 text-[11px] text-slate-500">على iPhone: افتح المنظومة من رابط HTTPS في Safari؛ ثم اختر PDF ← «حفظ في الملفات»، أو PNG ← «حفظ الصورة» من قائمة مشاركة النظام.</p>
                         </div>
                         <div id="printable-report" className="max-w-5xl mx-auto bg-white shadow-2xl min-h-[1056px] relative overflow-hidden" dangerouslySetInnerHTML={{ __html: reportHtml }}></div>
                     </div>
@@ -487,7 +625,7 @@
             }
 
             return (
-                <div className="flex flex-col md:flex-row min-h-screen bg-slate-50">
+                <div className={`flex flex-col md:flex-row min-h-screen bg-slate-50 ${appThemeClass}`} style={appThemeStyle}>
                     {/* Desktop Sidebar */}
                     <div className="hidden md:flex flex-col w-72 bg-dark text-white fixed h-full z-20 shadow-2xl overflow-y-auto no-scrollbar">
                         <div className="p-6">
@@ -519,7 +657,7 @@
                                         <div className="text-[10px] text-emerald-400">متصل الآن</div>
                                     </div>
                                 </div>
-                                <button onClick={() => {if(window.confirm('تسجيل الخروج؟')){setIsLogged(false); setLastActive(0);}}} className="w-8 h-8 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition flex items-center justify-center">
+                                <button onClick={async () => {if(await askConfirm('هل تريد تسجيل الخروج من المنظومة؟', 'تسجيل الخروج')){setIsLogged(false); setLastActive(0);}}} className="w-8 h-8 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition flex items-center justify-center">
                                     <i className="fas fa-power-off text-sm"></i>
                                 </button>
                             </div>
@@ -583,15 +721,16 @@
                             {activeTab === 'dashboard' && <DashboardView 
                                 employees={employees} transactions={transactions} expenses={expenses} settings={settings} 
                                 onAddEmp={() => setShowGlobalEmpModal(true)} onAddExp={() => {setEditExpenseData(null); setShowGlobalExpModal(true);}}
-                                onResetPeriod={(archiveData) => {
+                                askPrompt={askPrompt}
+                                notify={notify}
+                                onResetPeriod={async (archiveData) => {
+                                    if (!(await askConfirm('سيتم نقل عمليات الفترة الحالية إلى الأرشيف. هل تريد المتابعة؟', 'إقفال الفترة'))) return;
                                     const timestamp = new Date().getTime().toString();
                                     const newArchive = { id: timestamp, name: archiveData.name, date: new Date().toISOString() };
-                                    
                                     const newTrans = transactions.map(t => !t.archiveId ? {...t, archiveId: timestamp} : t);
                                     const newExp = expenses.map(e => !e.archiveId ? {...e, archiveId: timestamp} : e);
-                                    
                                     setTransactions(newTrans); setExpenses(newExp); setArchives([newArchive, ...archives]);
-                                    alert('تم إقفال وتصفير الفترة بنجاح! تم نقل البيانات إلى الأرشيف.');
+                                    notify('تم إقفال الفترة وأرشفة العمليات بنجاح.');
                                 }}
                             />}
                             
@@ -609,11 +748,14 @@
                                 <EmployeeDetailView 
                                     employee={selectedEmployee} 
                                     updateEmployee={(updated) => { setEmployees(employees.map(e => e.id === updated.id ? updated : e)); setSelectedEmployee(updated); }} 
-                                    deleteEmployee={(empId) => {
-                                        if(window.confirm('تحذير: سيتم حذف الموظف وكافة عملياته المالية نهائياً. هل أنت متأكد؟')) {
+                                    askConfirm={askConfirm}
+                                    notify={notify}
+                                    deleteEmployee={async (empId) => {
+                                        if(await askConfirm('تحذير: سيتم حذف الموظف وكافة عملياته المالية نهائياً. لا يمكن التراجع عن ذلك.', 'حذف الموظف')) {
                                             setEmployees(employees.filter(e => e.id !== empId));
                                             setTransactions(transactions.filter(t => t.employeeId !== empId));
                                             setSelectedEmployee(null);
+                                            notify('تم حذف الموظف وسجلاته المرتبطة.');
                                         }
                                     }}
                                     transactions={transactions} 
@@ -635,7 +777,7 @@
                             
                             {activeTab === 'archive' && <ArchiveView archives={archives} />}
 
-                            {activeTab === 'settings' && <SettingsView settings={settings} setSettings={setSettings} setPin={setPin} employees={employees} transactions={transactions} expenses={expenses} archives={archives} />}
+                            {activeTab === 'settings' && <SettingsView settings={settings} setSettings={setSettings} setPin={setPin} employees={employees} transactions={transactions} expenses={expenses} archives={archives} askConfirm={askConfirm} notify={notify} />}
                         </main>
                     </div>
 
@@ -649,8 +791,10 @@
                     </div>
 
                     {/* Global Modals */}
-                    {showGlobalEmpModal && <EmployeeFormModal onClose={() => setShowGlobalEmpModal(false)} onSave={(newEmp) => { setEmployees([...employees, { ...newEmp, id: generateId() }]); setShowGlobalEmpModal(false); setActiveTab('employees'); setSelectedEmployee(null); }} />}
-                    {showGlobalExpModal && <ExpenseModal editItem={editExpenseData} onClose={() => {setShowGlobalExpModal(false); setEditExpenseData(null);}} onSave={handleSaveExpense} />}
+                    {showGlobalEmpModal && <EmployeeFormModal notify={notify} onClose={() => setShowGlobalEmpModal(false)} onSave={(newEmp) => { setEmployees([...employees, { ...newEmp, id: generateId() }]); setShowGlobalEmpModal(false); setActiveTab('employees'); setSelectedEmployee(null); }} />}
+                    {showGlobalExpModal && <ExpenseModal notify={notify} editItem={editExpenseData} onClose={() => {setShowGlobalExpModal(false); setEditExpenseData(null);}} onSave={handleSaveExpense} />}
+                    {dialog && <AppDialog dialog={dialog} onResolve={resolveDialog} />}
+                    {toast && <AppToast toast={toast} />}
                 </div>
             );
         }
@@ -734,7 +878,7 @@
         }
 
         // --- View: Dashboard ---
-        function DashboardView({ employees, transactions, expenses, settings, onAddEmp, onAddExp, onResetPeriod }) {
+        function DashboardView({ employees, transactions, expenses, settings, onAddEmp, onAddExp, onResetPeriod, askPrompt, notify }) {
             const [showBreakdown, setShowBreakdown] = useState(null);
             
             const activeTrans = transactions.filter(t => !t.archiveId);
@@ -814,9 +958,10 @@
                                 <h3 className="font-bold text-slate-800 mb-2 flex items-center"><i className="fas fa-box-archive text-slate-400 ml-2"></i> إقفال الفترة المالية</h3>
                                 <p className="text-sm text-slate-500 mb-6 leading-relaxed">قم بتصفير كافة حسابات الموظفين والمصروفات لبدء شهر جديد. سيتم حفظ نسخة كاملة في الأرشيف.</p>
                             </div>
-                            <button onClick={() => {
-                                const name = window.prompt('أدخل اسماً لهذه الفترة لحفظها في الأرشيف (مثال: شهر أبريل 2026):', 'الفترة الحالية');
-                                if(name) onResetPeriod({ name });
+                            <button onClick={async () => {
+                                const name = await askPrompt('أدخل اسماً لهذه الفترة لحفظها في الأرشيف:', 'الفترة الحالية');
+                                if (name && name.trim()) onResetPeriod({ name: name.trim() });
+                                else if (name !== null) notify('يجب إدخال اسم للفترة.', 'warning');
                             }} className="relative z-10 w-full py-3.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition flex items-center justify-center gap-2 shadow-lg hover:shadow-xl">
                                 <i className="fas fa-lock"></i> إغلاق وتصفير الفترة
                             </button>
@@ -927,7 +1072,7 @@
         }
 
         // --- View: Employee Detail (Ledger & Profile) ---
-        function EmployeeDetailView({ employee, updateEmployee, deleteEmployee, transactions, setTransactions, settings, archives, setReportHtml }) {
+        function EmployeeDetailView({ employee, updateEmployee, deleteEmployee, transactions, setTransactions, settings, archives, setReportHtml, askConfirm, notify }) {
             const [showTransModal, setShowTransModal] = useState(false);
             const [showEditModal, setShowEditModal] = useState(false);
             const [viewMode, setViewMode] = useState('active');
@@ -1131,7 +1276,7 @@
                                                                 <button onClick={() => {setEditTransItem(trans); setShowTransModal(true);}} className="w-8 h-8 rounded-lg bg-blue-50 text-blue-500 hover:bg-blue-500 hover:text-white transition-all flex items-center justify-center border border-blue-100">
                                                                     <i className="fas fa-pen text-xs"></i>
                                                                 </button>
-                                                                <button onClick={() => {if(window.confirm('حذف العملية؟')) setTransactions(transactions.filter(t=>t.id!==trans.id))}} className="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center border border-red-100">
+                                                                <button onClick={async () => {if(await askConfirm('هل تريد حذف هذه العملية المالية؟', 'حذف العملية')) { setTransactions(transactions.filter(t=>t.id!==trans.id)); notify('تم حذف العملية المالية.'); }}} className="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center border border-red-100">
                                                                     <i className="fas fa-trash text-xs"></i>
                                                                 </button>
                                                             </>
@@ -1158,6 +1303,7 @@
 
                     {/* Modals for Employee View */}
                     {showTransModal && <TransactionModal 
+                        notify={notify}
                         employee={employee} 
                         hourlyRate={hourlyRate} 
                         editItem={editTransItem}
@@ -1173,7 +1319,7 @@
                         }} 
                     />}
                     
-                    {showEditModal && <EmployeeFormModal editItem={employee} onClose={() => setShowEditModal(false)} onSave={(updatedData) => { updateEmployee({...employee, ...updatedData}); setShowEditModal(false); }} />}
+                    {showEditModal && <EmployeeFormModal notify={notify} editItem={employee} onClose={() => setShowEditModal(false)} onSave={(updatedData) => { updateEmployee({...employee, ...updatedData}); setShowEditModal(false); }} />}
                 </div>
             );
         }
@@ -1503,78 +1649,207 @@
         }
 
         // --- View: Settings ---
-        function SettingsView({ settings, setSettings, setPin, employees, transactions, expenses, archives }) {
-            const handleBackup = () => {
-                const data = { employees, transactions, expenses, archives, settings };
-                const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `BOFA_Backup_${new Date().toISOString().slice(0,10)}.json`;
-                a.click();
+        function SettingsView({ settings, setSettings, setPin, employees, transactions, expenses, archives, askConfirm, notify }) {
+            const [pinInput, setPinInput] = useState('');
+            const [restoreBusy, setRestoreBusy] = useState(false);
+            const [storageInfo, setStorageInfo] = useState(null);
+            const payload = { employees, transactions, expenses, archives, settings };
+            const approximateBytes = new Blob([JSON.stringify(payload)]).size;
+            const formatBytes = (bytes) => bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+            const updateSetting = (key, value) => setSettings(previous => ({ ...(previous || {}), [key]: value }));
+
+            useEffect(() => {
+                let active = true;
+                if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+                    navigator.storage.estimate().then(info => {
+                        if (active) setStorageInfo({ usage: info.usage || 0, quota: info.quota || 0 });
+                    }).catch(() => {});
+                }
+                return () => { active = false; };
+            }, [employees.length, transactions.length, expenses.length, archives.length]);
+
+            const handleBackup = async () => {
+                try {
+                    const data = {
+                        app: 'BØFA Manager Pro',
+                        schemaVersion: 3,
+                        exportedAt: new Date().toISOString(),
+                        employees, transactions, expenses, archives, settings
+                    };
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+                    const fileName = `BOFA_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+                    const result = await deliverExportFile(blob, fileName, 'backup');
+                    if (result === 'shared') notify('تم تجهيز النسخة. اختر «حفظ في الملفات» من قائمة المشاركة.', 'success');
+                    else if (result === 'saved') notify('تم حفظ النسخة في المجلد الذي اخترته.', 'success');
+                    else if (result === 'cancelled') notify('أُلغيت مشاركة النسخة الاحتياطية.', 'warning');
+                    else if (isAppleMobileDevice()) notify('لم يفتح المتصفح قائمة المشاركة. افتح المنظومة من رابط HTTPS في Safari ثم أعد المحاولة.', 'warning');
+                    else notify('تم إنشاء النسخة الاحتياطية وبدء تنزيلها.', 'success');
+                } catch (error) {
+                    console.error('Backup export failed:', error);
+                    notify(error.message || 'تعذر إنشاء النسخة الاحتياطية.', 'error');
+                }
             };
 
             const handleRestore = (e) => {
-                const file = e.target.files[0];
+                const file = e.target.files && e.target.files[0];
                 if (!file) return;
+                if (file.size > 25 * 1024 * 1024) {
+                    notify('حجم ملف النسخة كبير جداً (الحد 25 MB).', 'error');
+                    e.target.value = '';
+                    return;
+                }
                 const reader = new FileReader();
-                reader.onload = (event) => {
+                reader.onload = async (event) => {
                     try {
                         const data = JSON.parse(event.target.result);
-                        if(data.employees && data.settings) {
-                            window.localStorage.setItem('bofa_employees_v2', JSON.stringify(data.employees));
-                            window.localStorage.setItem('bofa_transactions_v2', JSON.stringify(data.transactions));
-                            window.localStorage.setItem('bofa_expenses_v2', JSON.stringify(data.expenses));
-                            window.localStorage.setItem('bofa_archives_v2', JSON.stringify(data.archives || []));
-                            window.localStorage.setItem('bofa_settings_v2', JSON.stringify(data.settings));
-                            alert('تم استعادة النسخة الاحتياطية بنجاح! سيتم إعادة تحميل المنظومة.');
-                            window.location.reload();
-                        } else alert('ملف النسخة الاحتياطية غير صالح.');
-                    } catch(err) { alert('حدث خطأ أثناء قراءة الملف.'); }
+                        const isValid = data && Array.isArray(data.employees) && Array.isArray(data.transactions) &&
+                            Array.isArray(data.expenses) && data.settings && typeof data.settings === 'object';
+                        if (!isValid) {
+                            notify('ملف النسخة غير صالح أو لا يحتوي على جميع سجلات المنظومة. لم يتم تغيير أي بيانات.', 'error');
+                            return;
+                        }
+                        if (!(await askConfirm('سيتم استبدال البيانات الحالية بمحتويات النسخة الاحتياطية. سيتم حفظ لقطة أمان من البيانات الحالية أولاً. هل تريد المتابعة؟', 'استعادة النسخة'))) return;
+
+                        const keys = ['bofa_employees_v2', 'bofa_transactions_v2', 'bofa_expenses_v2', 'bofa_archives_v2', 'bofa_settings_v2'];
+                        const currentSnapshot = {};
+                        keys.forEach(key => { currentSnapshot[key] = localStorage.getItem(key); });
+                        try {
+                            localStorage.setItem('bofa_employees_v2', JSON.stringify(data.employees));
+                            localStorage.setItem('bofa_transactions_v2', JSON.stringify(data.transactions));
+                            localStorage.setItem('bofa_expenses_v2', JSON.stringify(data.expenses));
+                            localStorage.setItem('bofa_archives_v2', JSON.stringify(Array.isArray(data.archives) ? data.archives : []));
+                            localStorage.setItem('bofa_settings_v2', JSON.stringify(data.settings));
+                        } catch (writeError) {
+                            // Roll back all app records if any write fails (for example, storage quota reached).
+                            keys.forEach(key => localStorage.removeItem(key));
+                            keys.forEach(key => { if (currentSnapshot[key] !== null) localStorage.setItem(key, currentSnapshot[key]); });
+                            throw writeError;
+                        }
+                        notify('تمت استعادة النسخة بنجاح. سيتم تحديث الشاشة الآن.', 'success');
+                        window.setTimeout(() => window.location.reload(), 900);
+                    } catch (error) {
+                        console.error('Backup restore failed:', error);
+                        notify('تعذرت قراءة النسخة أو حفظها. لم نكمل الاستعادة لحماية بياناتك.', 'error');
+                    } finally {
+                        setRestoreBusy(false);
+                        e.target.value = '';
+                    }
                 };
+                reader.onerror = () => {
+                    setRestoreBusy(false);
+                    notify('تعذر قراءة الملف من الجهاز.', 'error');
+                    e.target.value = '';
+                };
+                setRestoreBusy(true);
                 reader.readAsText(file);
             };
 
+            const handlePinChange = (e) => {
+                const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                setPinInput(value);
+                if (value.length === 4) {
+                    setPin(value);
+                    setPinInput('');
+                    notify('تم تحديث رمز الدخول بنجاح.');
+                }
+            };
+
             return (
-                <div className="max-w-3xl mx-auto space-y-6 pb-24 animate-fade-in">
-                    <div className="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100">
+                <div className="max-w-4xl mx-auto space-y-6 pb-24 animate-fade-in">
+                    <section className="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100">
                         <h3 className="text-xl font-black text-slate-800 mb-6 flex items-center gap-3"><i className="fas fa-building text-primary"></i> إعدادات المؤسسة</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label className="block text-sm font-bold text-slate-700 mb-2">اسم المنشأة / المنظومة</label>
-                                <input type="text" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 outline-none font-bold text-slate-800" value={settings.companyName} onChange={e => setSettings({...settings, companyName: e.target.value})} placeholder="أدخل اسم شركتك" />
+                                <input type="text" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 outline-none font-bold text-slate-800" value={settings.companyName || ''} onChange={e => updateSetting('companyName', e.target.value)} placeholder="أدخل اسم شركتك" />
                             </div>
                             <div>
                                 <label className="block text-sm font-bold text-slate-700 mb-2">العملة المحلية</label>
-                                <input type="text" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 outline-none font-bold text-slate-800" value={settings.currency} onChange={e => setSettings({...settings, currency: e.target.value})} placeholder="مثال: د.ل، ريال، $" />
+                                <input type="text" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 outline-none font-bold text-slate-800" value={settings.currency || 'د.ل'} onChange={e => updateSetting('currency', e.target.value)} placeholder="مثال: د.ل، ريال، $" />
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    <div className="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100">
+                    <section className="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100">
+                        <h3 className="text-xl font-black text-slate-800 mb-2 flex items-center gap-3"><i className="fas fa-palette text-primary"></i> المظهر والألوان والحركة</h3>
+                        <p className="text-sm text-slate-500 mb-6">هذه الخيارات محفوظة على نفس إعدادات المنظومة، ويمكن تغييرها في أي وقت دون المساس بالسجلات.</p>
+                        <div className="mb-7">
+                            <label className="block text-sm font-bold text-slate-700 mb-3">اللون الرئيسي</label>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                {Object.entries(BOFA_PALETTES).map(([key, palette]) => (
+                                    <button key={key} type="button" onClick={() => updateSetting('accentColor', key)} aria-pressed={(settings.accentColor || 'blue') === key} className={`flex items-center gap-3 p-3 rounded-2xl border-2 transition-all ${(settings.accentColor || 'blue') === key ? 'border-primary bg-slate-50 shadow-sm' : 'border-slate-100 hover:border-slate-300'}`}>
+                                        <span className="w-8 h-8 rounded-full shrink-0 shadow-inner" style={{ background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})` }}></span>
+                                        <span className="font-bold text-sm text-slate-700">{palette.name}</span>
+                                        {(settings.accentColor || 'blue') === key && <i className="fas fa-check-circle text-primary mr-auto"></i>}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2">وضع الشاشة</label>
+                                <select value={settings.appearance || 'light'} onChange={e => updateSetting('appearance', e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-800 outline-none focus:border-primary">
+                                    <option value="light">فاتح</option><option value="dark">داكن</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2">حركة الواجهة</label>
+                                <select value={settings.motion || 'full'} onChange={e => updateSetting('motion', e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-800 outline-none focus:border-primary">
+                                    <option value="full">حركات كاملة وانتقالات ناعمة</option><option value="reduced">تقليل الحركة لتحسين الراحة والأداء</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2">حجم النص</label>
+                                <select value={settings.fontSize || 'normal'} onChange={e => updateSetting('fontSize', e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-800 outline-none focus:border-primary">
+                                    <option value="small">صغير</option><option value="normal">عادي</option><option value="large">كبير</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2">قفل تلقائي عند عدم النشاط</label>
+                                <select value={String(settings.autoLockMinutes || 60)} onChange={e => updateSetting('autoLockMinutes', Number(e.target.value))} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-800 outline-none focus:border-primary">
+                                    <option value="15">بعد 15 دقيقة</option><option value="30">بعد 30 دقيقة</option><option value="60">بعد ساعة</option><option value="120">بعد ساعتين</option><option value="240">بعد 4 ساعات</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-4">الوضع الداكن، اللون، حجم النص، والحركة تُحفظ تلقائياً عند الاختيار.</p>
+                    </section>
+
+                    <section className="bg-white p-6 md:p-8 rounded-[2rem] shadow-sm border border-slate-100">
                         <h3 className="text-xl font-black text-slate-800 mb-6 flex items-center gap-3"><i className="fas fa-shield-halved text-emerald-500"></i> الأمان وحفظ البيانات</h3>
                         <div className="space-y-6">
-                            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                            <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                                 <label className="block text-sm font-bold text-slate-700 mb-3">تغيير رمز الدخول (PIN)</label>
-                                <input type="password" maxLength="4" placeholder="••••" className="w-full md:w-1/2 bg-white border border-slate-200 rounded-xl px-4 py-3 text-center tracking-[1em] text-2xl font-black outline-none focus:border-primary" onChange={e => { if(e.target.value.length === 4) {setPin(e.target.value); alert('تم تحديث الرمز السري بنجاح'); e.target.value='';} }} />
-                                <p className="text-xs text-slate-500 mt-2">أدخل 4 أرقام لتغيير الرمز الحالي فوراً.</p>
+                                <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength="4" value={pinInput} placeholder="••••" className="w-full md:w-1/2 bg-white border border-slate-200 rounded-xl px-4 py-3 text-center tracking-[1em] text-2xl font-black outline-none focus:border-primary" onChange={handlePinChange} />
+                                <p className="text-xs text-slate-500 mt-2">أدخل أربعة أرقام جديدة. لا يظهر الرمز بعد حفظه.</p>
                             </div>
-                            
-                            <div className="pt-2">
-                                <h4 className="font-bold text-slate-800 mb-2">النسخ الاحتياطي</h4>
-                                <p className="text-sm text-slate-500 mb-4 leading-relaxed">بما أن المنظومة تعمل محلياً على متصفحك، ننصحك بحفظ نسخة احتياطية من بياناتك بشكل دوري تحسباً لأي طارئ.</p>
-                                <div className="flex flex-col sm:flex-row gap-4">
+
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100"><div className="text-xs text-slate-500 mb-1">الموظفون</div><div className="text-2xl font-black text-slate-800">{employees.length}</div></div>
+                                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100"><div className="text-xs text-slate-500 mb-1">العمليات المالية</div><div className="text-2xl font-black text-slate-800">{transactions.length}</div></div>
+                                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100"><div className="text-xs text-slate-500 mb-1">المصروفات</div><div className="text-2xl font-black text-slate-800">{expenses.length}</div></div>
+                                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100"><div className="text-xs text-slate-500 mb-1">فترات الأرشيف</div><div className="text-2xl font-black text-slate-800">{archives.length}</div></div>
+                            </div>
+                            <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
+                                <div className="font-black mb-1"><i className="fas fa-database ml-1"></i> ملخص التخزين المحلي</div>
+                                <div>حجم بيانات المنظومة التقريبي: <strong>{formatBytes(approximateBytes)}</strong></div>
+                                {storageInfo && storageInfo.quota > 0 && <div className="text-xs mt-1">استخدام مساحة المتصفح: {formatBytes(storageInfo.usage)} من {formatBytes(storageInfo.quota)}</div>}
+                                <p className="text-xs mt-2 leading-relaxed">البيانات محفوظة في مساحة المتصفح على هذا الجهاز. النسخة الاحتياطية الخارجية ضرورية عند تغيير الهاتف أو المتصفح أو مسح بيانات الموقع.</p>
+                            </div>
+                            <div className="pt-1">
+                                <h4 className="font-bold text-slate-800 mb-2">النسخ الاحتياطي والاستعادة</h4>
+                                <p className="text-sm text-slate-500 mb-4 leading-relaxed">على iPhone افتح المنظومة من رابط HTTPS في Safari؛ ستظهر قائمة المشاركة الأصلية واختر «حفظ في الملفات» لنسخة JSON. عند الاستعادة، نحتفظ بقيم البيانات الحالية مؤقتاً حتى يمكن إرجاعها تلقائياً إذا فشلت الكتابة.</p>
+                                <div className="flex flex-col sm:flex-row gap-3">
                                     <button onClick={handleBackup} className="flex-1 bg-dark text-white py-3.5 rounded-xl font-bold shadow-md hover:bg-slate-800 transition flex items-center justify-center gap-2">
-                                        <i className="fas fa-download text-emerald-400"></i> تنزيل نسخة احتياطية
+                                        <i className="fas fa-cloud-arrow-down text-emerald-400"></i> حفظ نسخة احتياطية
                                     </button>
-                                    <label className="flex-1 bg-white text-slate-700 py-3.5 rounded-xl font-bold text-center cursor-pointer hover:bg-slate-50 transition border border-slate-200 shadow-sm flex items-center justify-center gap-2">
-                                        <i className="fas fa-upload text-primary"></i> استعادة البيانات
-                                        <input type="file" accept=".json" className="hidden" onChange={handleRestore} />
+                                    <label className={`flex-1 bg-white text-slate-700 py-3.5 rounded-xl font-bold text-center cursor-pointer hover:bg-slate-50 transition border border-slate-200 shadow-sm flex items-center justify-center gap-2 ${restoreBusy ? 'opacity-50 pointer-events-none' : ''}`}>
+                                        <i className="fas fa-cloud-arrow-up text-primary"></i> {restoreBusy ? 'جارٍ قراءة النسخة...' : 'استعادة البيانات'}
+                                        <input type="file" accept=".json,application/json" className="hidden" disabled={restoreBusy} onChange={handleRestore} />
                                     </label>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </section>
                 </div>
             );
         }
@@ -1616,17 +1891,68 @@
 
         // --- Shared UI Components ---
         function BottomSheet({ title, onClose, children }) {
+            const closeRef = useRef(onClose);
+            useEffect(() => { closeRef.current = onClose; }, [onClose]);
+            useEffect(() => {
+                const previousOverflow = document.body.style.overflow;
+                document.body.style.overflow = 'hidden';
+                const handleKey = event => { if (event.key === 'Escape') closeRef.current(); };
+                window.addEventListener('keydown', handleKey);
+                return () => {
+                    document.body.style.overflow = previousOverflow;
+                    window.removeEventListener('keydown', handleKey);
+                };
+            }, []);
+
             return (
-                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm transition-opacity">
-                    <div className="absolute inset-0" onClick={onClose}></div>
-                    <div className="bg-white w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl p-6 relative z-10 bottom-sheet-enter-active max-h-[90vh] flex flex-col shadow-2xl">
+                <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-sm bofa-dialog-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+                    <section role="dialog" aria-modal="true" aria-label={title} className="bg-white w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl p-5 md:p-6 relative z-10 bottom-sheet-enter-active max-h-[90vh] flex flex-col shadow-2xl bottom-sheet-safe" style={{ maxHeight: 'min(90dvh, 900px)' }}>
                         <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-5 sm:hidden"></div>
-                        <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
+                        <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-100 shrink-0">
                             <h3 className="font-black text-xl text-slate-800">{title}</h3>
-                            <button onClick={onClose} className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition"><i className="fas fa-times"></i></button>
+                            <button type="button" onClick={onClose} aria-label="إغلاق" className="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition"><i className="fas fa-times"></i></button>
                         </div>
-                        <div className="overflow-y-auto no-scrollbar flex-1 pb-4">{children}</div>
-                    </div>
+                        <div className="overflow-y-auto overscroll-contain no-scrollbar flex-1 pb-4">{children}</div>
+                    </section>
+                </div>
+            );
+        }
+
+        function AppDialog({ dialog, onResolve }) {
+            const [value, setValue] = useState(dialog.value || '');
+            useEffect(() => {
+                const handleKey = event => {
+                    if (event.key === 'Escape') onResolve(dialog.type === 'prompt' ? null : false);
+                };
+                window.addEventListener('keydown', handleKey);
+                return () => window.removeEventListener('keydown', handleKey);
+            }, [dialog.type, onResolve]);
+
+            const submit = event => {
+                event.preventDefault();
+                onResolve(dialog.type === 'prompt' ? value : true);
+            };
+            return (
+                <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm bofa-dialog-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onResolve(dialog.type === 'prompt' ? null : false); }}>
+                    <form role="dialog" aria-modal="true" aria-label={dialog.type === 'prompt' ? 'إدخال بيانات' : 'تأكيد الإجراء'} onSubmit={submit} className="bofa-dialog-card w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-100">
+                        <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-xl mb-4"><i className={`fas ${dialog.type === 'prompt' ? 'fa-pen-to-square' : 'fa-circle-question'}`}></i></div>
+                        <p className="font-bold text-slate-800 leading-8 whitespace-pre-line">{dialog.message}</p>
+                        {dialog.type === 'prompt' && <input autoFocus type="text" value={value} onChange={e => setValue(e.target.value)} className="w-full mt-4 border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 outline-none focus:border-primary font-bold text-slate-800" />}
+                        <div className="flex gap-3 mt-6">
+                            <button type="button" onClick={() => onResolve(dialog.type === 'prompt' ? null : false)} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition">إلغاء</button>
+                            <button type="submit" disabled={dialog.type === 'prompt' && !value.trim()} className="flex-1 py-3 rounded-xl bg-primary text-white font-bold hover:opacity-90 disabled:opacity-40 transition">{dialog.type === 'prompt' ? 'متابعة' : (dialog.confirmLabel || 'تأكيد')}</button>
+                        </div>
+                    </form>
+                </div>
+            );
+        }
+
+        function AppToast({ toast }) {
+            const toneClass = toast.tone === 'error' ? 'bg-rose-600' : toast.tone === 'warning' ? 'bg-amber-600' : 'bg-slate-900';
+            return (
+                <div role="status" aria-live="polite" className={`fixed bottom-24 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:max-w-sm z-[100] px-5 py-4 rounded-2xl text-white shadow-2xl flex items-center gap-3 animate-slide-up ${toneClass}`}>
+                    <i className={`fas ${toast.tone === 'error' ? 'fa-circle-exclamation' : toast.tone === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-check'}`}></i>
+                    <span className="font-bold text-sm leading-6">{toast.message}</span>
                 </div>
             );
         }
@@ -1666,7 +1992,7 @@
         }
 
         // --- Modals ---
-        function EmployeeFormModal({ editItem, onClose, onSave }) {
+        function EmployeeFormModal({ editItem, onClose, onSave, notify }) {
             const [formData, setFormData] = useState(editItem || { name: '', job: '', basicSalary: '', workingHours: 240 });
             return (
                 <BottomSheet title={editItem ? "تعديل بيانات الموظف" : "إضافة موظف جديد"} onClose={onClose}>
@@ -1689,7 +2015,7 @@
                                 <input type="number" className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-primary outline-none font-bold text-left text-slate-700" dir="ltr" value={formData.workingHours} onChange={e => setFormData({...formData, workingHours: e.target.value})} placeholder="الافتراضي: 240" />
                             </div>
                         </div>
-                        <button onClick={() => { if(formData.name && formData.basicSalary) onSave(formData); else alert('يرجى تعبئة الاسم والراتب الأساسي.'); }} className="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/30 hover:bg-blue-600 transition mt-6 text-lg">
+                        <button onClick={() => { if(formData.name && Number(formData.basicSalary) > 0) onSave(formData); else notify('يرجى إدخال اسم الموظف وراتب أساسي أكبر من صفر.', 'warning'); }} className="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/30 hover:bg-blue-600 transition mt-6 text-lg">
                             {editItem ? 'حفظ التعديلات' : 'تسجيل الموظف'}
                         </button>
                     </div>
@@ -1697,7 +2023,7 @@
             );
         }
 
-        function TransactionModal({ employee, hourlyRate, onClose, onSave, editItem }) {
+        function TransactionModal({ employee, hourlyRate, onClose, onSave, editItem, notify }) {
             const [type, setType] = useState(editItem ? editItem.type : 'advance');
             const [calcMode, setCalcMode] = useState('money');
             const [inputValue, setInputValue] = useState(editItem ? editItem.amount : '');
@@ -1737,7 +2063,7 @@
                         <button onClick={() => {
                             const finalAmount = calcMode === 'hours' ? (Number(inputValue) * Number(hourlyRate)).toFixed(2) : inputValue;
                             if(finalAmount && finalAmount > 0 && reason) onSave({ type, amount: finalAmount, reason, date: editItem ? editItem.date : new Date().toISOString() });
-                            else alert('الرجاء إدخال القيمة والسبب.');
+                            else notify('أدخل قيمة أكبر من صفر وسبب العملية.', 'warning');
                         }} className={`w-full text-white font-bold py-4 rounded-xl shadow-lg transition mt-2 text-lg ${type === 'bonus' ? 'bg-primary hover:bg-blue-600 shadow-blue-500/30' : 'bg-rose-500 hover:bg-rose-600 shadow-rose-500/30'}`}>
                             {editItem ? 'حفظ التعديلات' : 'تنفيذ العملية'}
                         </button>
@@ -1746,7 +2072,7 @@
             );
         }
 
-        function ExpenseModal({ editItem, onClose, onSave }) {
+        function ExpenseModal({ editItem, onClose, onSave, notify }) {
             const [formData, setFormData] = useState(editItem || { name: '', amount: '', category: 'عام', paymentMethod: 'cash', date: new Date().toISOString().slice(0, 10) });
             
             const categories = ['عام', 'تشغيل', 'مشتريات', 'صيانة', 'فواتير', 'أخرى'];
@@ -1789,7 +2115,7 @@
                                 <input type="date" className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-slate-50 focus:bg-white focus:border-primary outline-none font-bold text-slate-700" value={formData.date.slice(0, 10)} onChange={e => setFormData({...formData, date: new Date(e.target.value).toISOString()})} />
                             </div>
                         </div>
-                        <button onClick={() => { if(formData.name && formData.amount > 0) onSave(formData); else alert('يرجى تعبئة البيان والقيمة بشكل صحيح.'); }} className="w-full bg-rose-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-rose-500/30 hover:bg-rose-600 transition mt-6 text-lg flex items-center justify-center gap-2">
+                        <button onClick={() => { if(formData.name && Number(formData.amount) > 0) onSave(formData); else notify('يرجى تعبئة بيان المصروف وقيمة أكبر من صفر.', 'warning'); }} className="w-full bg-rose-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-rose-500/30 hover:bg-rose-600 transition mt-6 text-lg flex items-center justify-center gap-2">
                             <i className="fas fa-check-circle"></i> {editItem ? 'حفظ التعديلات' : 'إضافة المصروف'}
                         </button>
                     </div>
