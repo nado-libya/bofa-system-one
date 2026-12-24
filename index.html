@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BØFA Pro">
+    <meta name="application-name" content="BØFA Manager Pro">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./bofa-icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="shortcut icon" href="./favicon.ico">
     <title>BØFA Manager Pro - Premium</title>
     
     <!-- Tailwind CSS -->
@@ -547,9 +555,21 @@
                     }
                     return false;
                 };
+                // IMPORTANT: Do not update React state from the capture-phase input/keydown
+                // listeners. A parent render before React's own onChange handler can reset
+                // controlled form fields, making employee and expense inputs appear locked.
+                // Persist activity directly instead; the inactivity checker reads this value.
+                let lastActivityWriteAt = 0;
                 const updateActivity = () => {
                     if (lockIfIdle()) return;
-                    setLastActive(Date.now());
+                    const now = Date.now();
+                    if (now - lastActivityWriteAt < 1500) return;
+                    lastActivityWriteAt = now;
+                    try {
+                        window.localStorage.setItem('bofa_last_active_v2', JSON.stringify(now));
+                    } catch (error) {
+                        console.warn('Could not persist last activity timestamp:', error);
+                    }
                 };
                 const handleVisibility = () => { if (!document.hidden) lockIfIdle(); };
 
