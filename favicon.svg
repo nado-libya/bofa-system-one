@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="BØFA Manager Pro">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071326"/><stop offset=".55" stop-color="#10294a"/><stop offset="1" stop-color="#071326"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b3"/><stop offset=".38" stop-color="#e8bd61"/><stop offset="1" stop-color="#a96c22"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3678c8"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#3f78ad" stop-opacity=".35"/><stop offset="1" stop-color="#081629" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="220" fill="url(#glow)"/>
+  <rect x="34" y="34" width="956" height="956" rx="194" fill="none" stroke="url(#gold)" stroke-opacity=".48" stroke-width="12"/>
+  <circle cx="512" cy="420" r="290" fill="#071326" fill-opacity=".25" stroke="url(#gold)" stroke-width="13" stroke-opacity=".7"/>
+  <circle cx="512" cy="420" r="258" fill="none" stroke="#d9e8fb" stroke-opacity=".12" stroke-width="3"/>
+  <ellipse cx="512" cy="722" rx="255" ry="30" fill="#000" opacity=".26" filter="url(#shadow)"/>
+  <g transform="translate(0,-8)">
+    <rect x="314" y="480" width="95" height="155" rx="20" fill="url(#blue)"/>
+    <rect x="464" y="385" width="95" height="250" rx="20" fill="url(#blue)"/>
+    <rect x="614" y="285" width="95" height="350" rx="20" fill="url(#gold)"/>
+    <path d="M318 414 L455 322 L555 355 L715 214" fill="none" stroke="url(#gold)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M640 214 H715 V289" fill="none" stroke="url(#gold)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="512" y="815" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="132" font-weight="800" letter-spacing="3" fill="#f8fafc">BØFA</text>
+  <text x="512" y="892" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="42" font-weight="700" letter-spacing="11" fill="url(#gold)">MANAGER PRO</text>
+</svg>
